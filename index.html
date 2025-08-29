@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Musfiq — Portfolio</title>
+  <meta name="description" content="Matrix/Hacker style single‑file portfolio for Musfiq Rahman" />
+  <meta name="theme-color" content="#00ff95" />
+  <style>
+    :root{
+      --bg:#050607;
+      --bg-soft:#0b0f10;
+      --grid:#0f1518;
+      --fg:#cde7d8;
+      --muted:#8fbfaa;
+      --neon:#00ff95;
+      --neon-dim:#0cff84;
+      --danger:#ff3860;
+      --shadow: 0 10px 30px rgba(0,0,0,.5);
+      --radius: 18px;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; background:var(--bg); color:var(--fg); font:16px/1.6 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      overflow-x:hidden;
+    }
+
+    /* Subtle grid over background */
+    body::before{
+      content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+      background:
+        linear-gradient(transparent 31px, rgba(0,255,149,.07) 32px),
+        linear-gradient(90deg, transparent 31px, rgba(0,255,149,.07) 32px);
+      background-size:32px 32px;
+      mask-image: radial-gradient(ellipse at 50% 10%, rgba(0,0,0,.7) 0%, rgba(0,0,0,.1) 60%, transparent 80%);
+    }
+
+    /* Matrix Rain Canvas */
+    #matrix{
+      position:fixed; inset:0; z-index:-1; opacity:.25; filter: drop-shadow(0 0 10px var(--neon));
+    }
+
+    a{color:var(--neon); text-decoration:none}
+    a:hover{text-decoration:underline}
+
+    .container{width:min(1100px, 92%); margin-inline:auto}
+
+    /* NAV */
+    .nav{
+      position:sticky; top:0; z-index:20; backdrop-filter: blur(8px);
+      background:linear-gradient(180deg, rgba(5,6,7,.85), rgba(5,6,7,.55));
+      border-bottom:1px solid #0e1914; box-shadow: var(--shadow);
+    }
+    .nav-inner{display:flex; align-items:center; justify-content:space-between; padding:14px 0}
+    .brand{display:flex; gap:10px; align-items:center; font-weight:700; letter-spacing:.5px}
+    .brand .dot{width:10px; height:10px; border-radius:50%; background:var(--neon); box-shadow:0 0 12px var(--neon)}
+    .nav a{margin:0 10px; padding:6px 10px; border-radius:10px}
+    .nav a:hover{background:#0c1512; text-decoration:none}
+
+    /* HERO */
+    .hero{padding:80px 0 40px; position:relative}
+    .hero-grid{display:grid; grid-template-columns:1.2fr .8fr; gap:28px}
+    .term{background: radial-gradient(120% 180% at 20% 0%, #07100c, #050607); border:1px solid #0e1914; border-radius:var(--radius); box-shadow: var(--shadow); overflow:hidden}
+    .term-head{display:flex; align-items:center; gap:8px; padding:10px 14px; border-bottom:1px solid #0e1914; background:#07100c}
+    .dot{width:12px; height:12px; border-radius:50%}
+    .r{background:#ff5f57}.y{background:#febc2e}.g{background:#28c840}
+    .term-body{padding:18px 18px 22px; min-height:220px}
+    .prompt{opacity:.8}
+    .cursor{display:inline-block; width:10px; background:var(--neon); margin-left:3px; animation:blink 1s steps(1) infinite}
+    @keyframes blink{50%{opacity:0}}
+
+    .badge{display:inline-block; border:1px solid #113e2f; color:var(--muted); padding:6px 10px; border-radius:999px; background:rgba(0,255,149,.06); margin:8px 8px 0 0; font-size:.9rem}
+
+    .hero-card{background:linear-gradient(180deg, #07100c, #050607); border:1px solid #0e1914; border-radius:var(--radius); padding:20px; box-shadow: var(--shadow)}
+    .hero-card h1{font-size:clamp(28px, 5vw, 44px); margin:0 0 8px; line-height:1.15}
+    .glitch{position:relative; display:inline-block}
+    .glitch::before,.glitch::after{content:attr(data-text); position:absolute; left:0; top:0; overflow:hidden; clip-path: inset(0 0 0 0);}
+    .glitch::before{transform:translate(2px,-1px); text-shadow:-2px 0 var(--neon)}
+    .glitch::after{transform:translate(-2px,1px); text-shadow:2px 0 #00e0ff}
+    .subtitle{opacity:.8; margin:6px 0 16px}
+
+    /* CARDS */
+    .section{padding:40px 0}
+    .section h2{font-size:clamp(22px, 3.6vw, 28px); margin:0 0 16px}
+
+    .grid{display:grid; gap:16px}
+    @media(min-width:720px){.grid.cols-3{grid-template-columns:repeat(3,1fr)}}
+    @media(min-width:720px){.grid.cols-2{grid-template-columns:repeat(2,1fr)}}
+
+    .card{background:linear-gradient(180deg, #07100c, #050607); border:1px solid #0e1914; border-radius:var(--radius); padding:18px; box-shadow: var(--shadow); position:relative}
+    .card .title{font-weight:700; margin:0 0 6px}
+    .chip{font-size:.8rem; opacity:.9; border:1px solid #113e2f; padding:2px 8px; border-radius:999px; margin-right:6px}
+    .card .actions{display:flex; gap:10px; margin-top:12px}
+    .btn{border:1px solid #113e2f; background:#0b1411; color:var(--fg); padding:8px 12px; border-radius:12px; cursor:pointer}
+    .btn:hover{background:#0e1814}
+    .btn.neon{border-color:var(--neon); box-shadow:0 0 14px rgba(0,255,149,.25)}
+
+    /* FOOTER */
+    footer{padding:30px 0 80px; opacity:.8}
+    .tiny{font-size:.85rem; color:var(--muted)}
+
+    /* Floating CTA */
+    .floating{
+      position:fixed; right:16px; bottom:16px; z-index:30;
+      background:linear-gradient(180deg, #07100c, #050607); border:1px solid #0e1914; border-radius:999px; box-shadow:var(--shadow);
+      display:flex; gap:10px; align-items:center; padding:10px 14px;
+    }
+    .floating .led{width:10px; height:10px; border-radius:50%; background:var(--neon); box-shadow:0 0 10px var(--neon)}
+
+    /* Selection */
+    ::selection{background:rgba(0,255,149,.3)}
+  </style>
+</head>
+<body>
+  <canvas id="matrix" aria-hidden="true"></canvas>
+
+  <header id="top" class="nav">
+    <div class="container nav-inner">
+      <div class="brand"><span class="dot"></span> <span>Musfiq.dev</span></div>
+      <nav>
+        <a href="#about">About</a>
+        <a href="#projects">Projects</a>
+        <a href="#skills">Skills</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero" aria-labelledby="intro-title">
+      <div class="hero-grid">
+        <div class="term" role="region" aria-label="Terminal intro">
+          <div class="term-head"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
+          <div class="term-body">
+            <div class="prompt">$ whoami</div>
+            <div id="type"></div>
+            <div class="prompt" style="margin-top:14px">$ location --tz</div>
+            <div class="muted">Jhenidah, Bangladesh (UTC+06:00)</div>
+            <div style="margin-top:16px">
+              <span class="badge">Multimedia Editor</span>
+              <span class="badge">Virtual Assistant</span>
+              <span class="badge">Remote Projects</span>
+            </div>
+          </div>
+        </div>
+        <div class="hero-card">
+          <h1 id="intro-title" class="glitch" aria-label="Musfiq Rahman" data-text="Musfiq Rahman">Musfiq Rahman</h1>
+          <p class="subtitle">I edit, automate, and ship content fast — with a calm, reliable vibe.</p>
+          <div class="actions">
+            <a class="btn neon" href="#projects">↳ See Projects</a>
+            <button class="btn" id="copyEmail" aria-label="Copy email">Copy Email</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="section">
+      <h2>About</h2>
+      <div class="card">
+        <p>
+          Hi! I’m <strong>Musfiq</strong> — a <em>Multimedia Editor</em> and <em>Virtual Assistant</em> who loves simple systems, clean visuals and little automation tricks.
+          I create short‑form videos, reels, and social assets, then keep projects tidy in Notion/Trello, with quick turnarounds.
+        </p>
+      </div>
+    </section>
+
+    <section id="projects" class="section">
+      <h2>Projects</h2>
+      <div class="grid cols-3">
+        <article class="card">
+          <div class="title">1‑Minute Real Talk</div>
+          <p>Bangla motivational shorts: text‑only + music. Built an efficient edit pipeline.</p>
+          <div><span class="chip">Premiere Pro</span><span class="chip">CapCut</span></div>
+          <div class="actions"><a class="btn" href="#">Preview</a></div>
+        </article>
+        <article class="card">
+          <div class="title">Remote VA Pack</div>
+          <p>Template stack for clients: SOPs, macros, and a content calendar that actually ships.</p>
+          <div><span class="chip">Notion</span><span class="chip">Sheets</span></div>
+          <div class="actions"><a class="btn" href="#">Docs</a></div>
+        </article>
+        <article class="card">
+          <div class="title">Auto Subtitles</div>
+          <p>Faster subtitling workflow using open tools, batch exports, and style presets.</p>
+          <div><span class="chip">Whisper</span><span class="chip">FFmpeg</span></div>
+          <div class="actions"><a class="btn" href="#">Demo</a></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="skills" class="section">
+      <h2>Skills</h2>
+      <div class="grid cols-2">
+        <div class="card">
+          <div class="title">Editing</div>
+          <p>Premiere Pro, CapCut, After Effects (basic). Social formats, captions, sound sync.</p>
+        </div>
+        <div class="card">
+          <div class="title">Ops & VA</div>
+          <p>Notion, Trello, Google Workspace, basic automation, research, clean documentation.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="section">
+      <h2>Contact</h2>
+      <div class="card">
+        <p>Email: <a id="email" href="mailto:imemusfiq@hotmail.com">imemusfiq@hotmail.com</a> · WhatsApp: <a href="https://wa.me/8801648543949" target="_blank" rel="noreferrer noopener">+8801648543949</a> · LinkedIn: <a href="#">/in/musfiq</a></p>
+        <div class="actions">
+          <a class="btn neon" href="mailto:imemusfiq@hotmail.com">Hire Me</a>
+          <a class="btn" href="#top">Back to top ↑</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container">
+    <div class="tiny">© <span id="year"></span> Musfiq Rahman — built with a single HTML file. Theme: Matrix/Hacker neon.</div>
+  </footer>
+
+  <div class="floating" role="note" aria-live="polite">
+    <span class="led" aria-hidden="true"></span>
+    <span id="status">Ready</span>
+  </div>
+
+  <script>
+    // ===== Matrix Rain =====
+    const canvas = document.getElementById('matrix');
+    const ctx = canvas.getContext('2d');
+    const katakana = 'アカサタナハマヤラワガザダバパイキシチニヒミリヰギジヂビピウクスツヌフムユルグズヅブプエケセテネヘメレヱゲゼデベペオコソトノホモヨロヲゴゾドボポヴッン';
+    const latin = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    const chars = (katakana + latin);
+    let fontSize = 16;
+    let columns, drops;
+
+    function resize(){
+      canvas.width = innerWidth; canvas.height = innerHeight;
+      columns = Math.floor(canvas.width / fontSize);
+      drops = new Array(columns).fill(1);
+    }
+    resize();
+    addEventListener('resize', resize);
+
+    function draw(){
+      ctx.fillStyle = 'rgba(5,6,7,0.08)';
+      ctx.fillRect(0,0,canvas.width, canvas.height);
+      ctx.fillStyle = '#00ff95';
+      ctx.font = fontSize + 'px ui-monospace, monospace';
+      drops.forEach((y, i)=>{
+        const text = chars[Math.floor(Math.random()*chars.length)];
+        ctx.fillText(text, i*fontSize, y*fontSize);
+        if(y*fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+        drops[i]++;
+      });
+      requestAnimationFrame(draw);
+    }
+    draw();
+
+    // ===== Typewriter for whoami =====
+    const typeTarget = document.getElementById('type');
+    const whoami = 'Musfiq Rahman — Multimedia Editor & Virtual Assistant<span class="cursor" aria-hidden="true">&nbsp;</span>';
+    let idx = 0;
+    function type(){
+      typeTarget.innerHTML = whoami.slice(0, idx);
+      idx++;
+      if(idx <= whoami.length){ setTimeout(type, 18); }
+    }
+    type();
+
+    // ===== Year in footer =====
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    // ===== Copy email =====
+    document.getElementById('copyEmail').addEventListener('click', async()=>{
+      const email = document.getElementById('email').textContent.trim();
+      try{
+        await navigator.clipboard.writeText(email);
+        setStatus('Email copied to clipboard');
+      }catch(e){ setStatus('Copy failed'); }
+    });
+
+    function setStatus(msg){
+      const el = document.getElementById('status');
+      el.textContent = msg; el.style.color = 'var(--neon)';
+      setTimeout(()=>{ el.textContent = 'Ready'; el.style.color = 'var(--fg)'; }, 1800);
+    }
+  </script>
+</body>
+</html>
